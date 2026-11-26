@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import SignUpForm, { type UserRole } from "@/components/auth/SignUpForm";
 
@@ -10,10 +11,18 @@ interface SignUpPageProps {
   searchParams: Promise<{ role?: string }>;
 }
 
-export default async function SignUpPage({ searchParams }: SignUpPageProps) {
+async function SignUpContent({ searchParams }: SignUpPageProps) {
   const params = await searchParams;
   const initialRole: UserRole =
     params.role === "buyer" ? "buyer" : "seller";
 
   return <SignUpForm initialRole={initialRole} />;
+}
+
+export default function SignUpPage({ searchParams }: SignUpPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <SignUpContent searchParams={searchParams} />
+    </Suspense>
+  );
 }
